@@ -18,10 +18,6 @@
       "use": "@vercel/node"
     },
     {
-      "src": "api/contact.js",
-      "use": "@vercel/node"
-    },
-    {
       "src": "api/fertilizer-planner.js",
       "use": "@vercel/node"
     },
