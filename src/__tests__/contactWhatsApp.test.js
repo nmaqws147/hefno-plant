@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { Toaster } from 'sonner';
 import ContactSection from '../component/contact';
 
 // jsdom does not implement IntersectionObserver, which framer-motion's
@@ -16,11 +17,12 @@ describe('ContactSection WhatsApp submit', () => {
   beforeEach(() => {
     // Default to a successful open; individual tests override when they
     // need to simulate a popup blocker.
-    window.open = jest.fn(() => ({ opener: {} }));
-    global.fetch = jest.fn();
+    jest.spyOn(window, 'open').mockImplementation(() => ({ opener: {} }));
+    jest.spyOn(global, 'fetch').mockImplementation(() => Promise.resolve({ ok: true }));
   });
 
   afterEach(() => {
+    // Spies (not assignments), so this actually restores the originals.
     jest.restoreAllMocks();
   });
 
@@ -56,6 +58,30 @@ describe('ContactSection WhatsApp submit', () => {
   test('shows the contact number in the agreed display format', () => {
     render(<ContactSection />);
     expect(screen.getByText('+20 11 02118765')).toBeInTheDocument();
+  });
+
+  test('the toast itself says WhatsApp, never that the message was sent', async () => {
+    // The banner lives in ContactSection's DOM; the toast only exists once a
+    // <Toaster/> is mounted, which is why earlier tests never guarded it.
+    render(
+      <>
+        <ContactSection />
+        <Toaster />
+      </>
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('اسمك'), { target: { value: 'سارة' } });
+    fireEvent.change(screen.getByPlaceholderText('you@email.com'), { target: { value: 's@mail.com' } });
+    fireEvent.change(screen.getByPlaceholderText('اكتب رسالتك هنا...'), { target: { value: 'مرحبا' } });
+    fireEvent.click(screen.getByRole('button', { name: /إرسال الرسالة/ }));
+
+    const toast = await screen.findByText(/تم فتح واتساب — اضغط "إرسال" لإكمال الرسالة/);
+    expect(toast).toBeInTheDocument();
+
+    // Neither the toast nor the banner may claim the message already went out.
+    expect(screen.queryByText(/تم إرسال رسالتك بنجاح/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/تم الإرسال بنجاح/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/تم إرسال رسالتك/)).not.toBeInTheDocument();
   });
 
   test('does not claim success or wipe the message when the popup is blocked', () => {

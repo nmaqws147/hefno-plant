@@ -55,4 +55,14 @@ describe('buildWhatsAppUrl', () => {
     const text = textOf(buildWhatsAppUrl({ ...base, phone: '  +20 100 000 0000  ' }));
     expect(text).toContain('رقم الهاتف: +20 100 000 0000');
   });
+
+  test.each([
+    ['missing fields', {}],
+    ['explicit nulls', { name: null, email: null, message: null }],
+  ])('renders blanks rather than the literal "undefined" when %s', (_label, fields) => {
+    const text = textOf(buildWhatsAppUrl(fields));
+    expect(text).not.toContain('undefined');
+    expect(text).not.toContain('null');
+    expect(text).toContain('الرسالة:');
+  });
 });
