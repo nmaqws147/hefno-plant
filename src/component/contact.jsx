@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Phone, MapPin, Leaf, Send, ChevronLeft } from 'lucide-react';
 import { toast } from 'sonner';
+import { WHATSAPP_NUMBER, buildWhatsAppUrl } from '../utils/whatsapp';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -74,7 +75,6 @@ function ContactSection() {
     message: ''
   });
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
 
   const handleChange = (e) => {
@@ -85,38 +85,29 @@ function ContactSection() {
     }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
 
-    const response = await fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(formData),
-    });
+    window.open(buildWhatsAppUrl(formData), '_blank', 'noopener,noreferrer');
 
-    const result = await response.json();
-    if (result.success) {
-      toast.success("تم الإرسال بنجاح!");
-    } else {
-      toast.error(result.message || "حدث خطأ أثناء الإرسال");
-    }
-
-    setIsSubmitting(false);
+    toast.success('تم فتح واتساب — اضغط "إرسال" لإكمال الرسالة');
     setSubmitStatus('success');
     setFormData({ name: '', email: '', phone: '', message: '' });
     setTimeout(() => setSubmitStatus(null), 5000);
   };
 
+  const displayPhone =
+    `+${WHATSAPP_NUMBER.slice(0, 2)} ${WHATSAPP_NUMBER.slice(2, 4)} ${WHATSAPP_NUMBER.slice(4)}`;
+
   const contactInfo = [
     { icon: Mail, title: "البريد الإلكتروني", value: "elhfnaweedowidar456@gmail.com" },
-    { icon: Phone, title: "الهاتف", value: "+20 11 02118765" },
+    { icon: Phone, title: "الهاتف", value: displayPhone },
     { icon: MapPin, title: "العنوان", value: "المنوفيه . مصر" },
   ];
 
   const socialLinks = [
     { href: "https://www.facebook.com/Elhefnawy.Dewidar.7", icon: FacebookIcon, label: "Facebook" },
-    { href: "https://wa.me/+201102118765", icon: Send, label: "WhatsApp" },
+    { href: `https://wa.me/${WHATSAPP_NUMBER}`, icon: Send, label: "WhatsApp" },
     { href: "https://youtube.com/@eng-elhefnawy?si=wzYusXcA0_pup6zj", icon: YoutubeIcon, label: "YouTube" },
     { href: "https://www.tiktok.com/@eng.elhefnawy?_r=1&_t=ZS-97f0DCmRdAa", icon: SparklesIcon, label: "TikTok" },
   ];
@@ -216,19 +207,14 @@ function ContactSection() {
             </div>
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-emerald-400 to-primary text-primary-foreground dark:text-white py-3 text-sm font-bold shadow-[0_10px_30px_-8px_rgba(82,183,136,0.6)] hover:brightness-110 transition-all disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-emerald-400 to-primary text-primary-foreground dark:text-white py-3 text-sm font-bold shadow-[0_10px_30px_-8px_rgba(82,183,136,0.6)] hover:brightness-110 transition-all"
             >
-              {isSubmitting ? "جاري الإرسال..." : (
-                <>
-                  إرسال الرسالة
-                  <Send className="size-4" />
-                </>
-              )}
+              إرسال الرسالة
+              <Send className="size-4" />
             </button>
             {submitStatus === 'success' && (
               <div className="text-center text-sm text-primary font-bold py-2 rounded-xl bg-primary/10 dark:bg-primary/15 border border-primary/20 dark:border-primary/30">
-                تم إرسال رسالتك بنجاح! سنتواصل معك قريباً.
+                تم فتح واتساب — اضغط إرسال لإكمال الرسالة.
               </div>
             )}
           </form>
