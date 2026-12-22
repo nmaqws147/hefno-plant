@@ -14,7 +14,9 @@ global.IntersectionObserver = IntersectionObserverStub;
 
 describe('ContactSection WhatsApp submit', () => {
   beforeEach(() => {
-    window.open = jest.fn();
+    // Default to a successful open; individual tests override when they
+    // need to simulate a popup blocker.
+    window.open = jest.fn(() => ({ opener: {} }));
     global.fetch = jest.fn();
   });
 
@@ -54,5 +56,26 @@ describe('ContactSection WhatsApp submit', () => {
   test('shows the contact number in the agreed display format', () => {
     render(<ContactSection />);
     expect(screen.getByText('+20 11 02118765')).toBeInTheDocument();
+  });
+
+  test('does not claim success or wipe the message when the popup is blocked', () => {
+    window.open.mockImplementation(() => null);
+    render(<ContactSection />);
+
+    fireEvent.change(screen.getByPlaceholderText('اسمك'), { target: { value: 'سارة' } });
+    fireEvent.change(screen.getByPlaceholderText('you@email.com'), { target: { value: 's@mail.com' } });
+    fireEvent.change(screen.getByPlaceholderText('اكتب رسالتك هنا...'), { target: { value: 'مرحبا' } });
+    fireEvent.click(screen.getByRole('button', { name: /إرسال الرسالة/ }));
+
+    // No false "it opened" claim…
+    expect(screen.queryByText(/تم فتح واتساب/)).not.toBeInTheDocument();
+    // …the visitor's typed message survives…
+    expect(screen.getByPlaceholderText('اسمك').value).toBe('سارة');
+    expect(screen.getByPlaceholderText('اكتب رسالتك هنا...').value).toBe('مرحبا');
+    // …and a real link carrying the prefilled message is offered instead.
+    const link = screen.getByRole('link', { name: /افتح الرسالة في واتساب/ });
+    expect(link.getAttribute('href')).toContain('https://wa.me/201102118765?text=');
+    expect(decodeURIComponent(link.getAttribute('href').split('?text=')[1])).toContain('مرحبا');
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 });

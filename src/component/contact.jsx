@@ -76,6 +76,7 @@ function ContactSection() {
   });
 
   const [submitStatus, setSubmitStatus] = useState(null);
+  const [blockedUrl, setBlockedUrl] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -87,9 +88,27 @@ function ContactSection() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const url = buildWhatsAppUrl(formData);
 
-    window.open(buildWhatsAppUrl(formData), '_blank', 'noopener,noreferrer');
+    // Deliberately no `noopener` in the features string: MDN documents that
+    // a `noopener` feature makes window.open return null *even on success*,
+    // which would make the blocked-popup check below impossible to satisfy.
+    const opened = window.open(url, '_blank');
 
+    if (!opened) {
+      setBlockedUrl(url);
+      toast.error('تعذّر فتح واتساب — اسمح بالنوافذ المنبثقة أو استخدم الرابط أدناه');
+      return;
+    }
+
+    // Sever the opener the dropped `noopener` would have handled.
+    try {
+      opened.opener = null;
+    } catch {
+      // Cross-origin handle; modern browsers sever `_blank` openers anyway.
+    }
+
+    setBlockedUrl(null);
     toast.success('تم فتح واتساب — اضغط "إرسال" لإكمال الرسالة');
     setSubmitStatus('success');
     setFormData({ name: '', email: '', phone: '', message: '' });
@@ -215,6 +234,19 @@ function ContactSection() {
             {submitStatus === 'success' && (
               <div className="text-center text-sm text-primary font-bold py-2 rounded-xl bg-primary/10 dark:bg-primary/15 border border-primary/20 dark:border-primary/30">
                 تم فتح واتساب — اضغط إرسال لإكمال الرسالة.
+              </div>
+            )}
+            {blockedUrl && (
+              <div className="text-center text-sm font-bold py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400">
+                تعذّر فتح واتساب تلقائياً — اسمح بالنوافذ المنبثقة أو{' '}
+                <a
+                  href={blockedUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                >
+                  افتح الرسالة في واتساب
+                </a>
               </div>
             )}
           </form>
