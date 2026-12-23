@@ -1,7 +1,11 @@
 const http = require('http');
 require('dotenv').config({ path: require('path').join(__dirname, 'api', '.env') });
+// BLOB_READ_WRITE_TOKEN (books uploads) lives only here — dotenv never
+// overrides values already set, so api/.env keeps precedence.
+require('dotenv').config({ path: require('path').join(__dirname, '.env.local') });
 
 const blogHandler = require('./api/blog');
+const booksHandler = require('./api/books');
 const aiHandler = require('./api/ai');
 const weatherHandler = require('./api/weather');
 const fertilizerPlannerHandler = require('./api/fertilizer-planner.js');
@@ -59,6 +63,9 @@ const server = http.createServer((req, res) => {
       }
       if (path === '/api/users' || path.startsWith('/api/users/')) {
         return usersHandler(req, wr);
+      }
+      if (path === '/api/books' || path.startsWith('/api/books/')) {
+        return booksHandler(req, wr);
       }
 
       blogHandler(req, res);

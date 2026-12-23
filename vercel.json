@@ -18,6 +18,10 @@
       "use": "@vercel/node"
     },
     {
+      "src": "api/books.js",
+      "use": "@vercel/node"
+    },
+    {
       "src": "api/fertilizer-planner.js",
       "use": "@vercel/node"
     },
@@ -70,6 +74,10 @@
     {
       "src": "/api/blog/(.*)",
       "dest": "api/blog.js"
+    },
+    {
+      "src": "/api/books(/.*)?",
+      "dest": "api/books.js"
     },
     {
       "src": "/sitemap.xml",
