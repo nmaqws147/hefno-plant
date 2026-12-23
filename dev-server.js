@@ -11,6 +11,7 @@ const weatherHandler = require('./api/weather');
 const fertilizerPlannerHandler = require('./api/fertilizer-planner.js');
 const analyzeImageHandler = require('./api/analyze-image');
 const usersHandler = require('./api/users');
+const sitemapHandler = require('./api/sitemap');
 
 function wrapRes(res) {
   return Object.assign(res, {
@@ -67,6 +68,11 @@ const server = http.createServer((req, res) => {
       if (path === '/api/books' || path.startsWith('/api/books/')) {
         return booksHandler(req, wr);
       }
+
+      // Prod routes /sitemap.xml to api/sitemap.js (vercel.json); mirror it
+      // here so the sitemap is testable locally instead of falling through
+      // to the blog handler's default OG html.
+      if (path === '/sitemap.xml') return sitemapHandler(req, wr);
 
       blogHandler(req, res);
     } catch (err) {

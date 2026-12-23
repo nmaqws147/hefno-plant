@@ -82,6 +82,7 @@ const BookDetailPage = () => {
       <SEO
         title={book.title}
         description={book.description || `كتاب زراعي متاح للتحميل المباشر${book.author ? ` — تأليف ${book.author}` : ''}`}
+        image={book.cover_url?.startsWith('https://') ? book.cover_url : ''}
         url={`/books/${book.slug}`}
         breadcrumbs={makeBreadcrumbs(`/books/${book.slug}`, { [book.slug]: book.title })}
         jsonLd={makeBook(book)}

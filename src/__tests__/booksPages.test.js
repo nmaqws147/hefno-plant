@@ -228,6 +228,28 @@ describe('BookDetailPage — public detail and download', () => {
     );
     expect(crumbs.itemListElement[1].item).toBe('https://hefnoplant.site/books');
   });
+
+  it('shares the cover as og:image when the book has one', async () => {
+    respondWith({ book: makeBook({ cover_url: 'https://cdn.example.com/cover.jpg' }) });
+
+    renderDetail();
+    await screen.findByText('كتاب الزراعة الحديثة');
+
+    expect(document.querySelector('meta[property="og:image"]').content).toBe(
+      'https://cdn.example.com/cover.jpg'
+    );
+  });
+
+  it('falls back to the default og:image when there is no cover', async () => {
+    respondWith({ book: makeBook({ cover_url: '' }) });
+
+    renderDetail();
+    await screen.findByText('كتاب الزراعة الحديثة');
+
+    expect(document.querySelector('meta[property="og:image"]').content).toContain(
+      'og-image.png'
+    );
+  });
 });
 
 describe('file metadata helpers', () => {
