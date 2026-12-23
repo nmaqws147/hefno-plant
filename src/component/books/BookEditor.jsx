@@ -5,6 +5,8 @@ import { formatBytes } from '../../helpers/fileMeta';
 
 /** Mirrors MAX_FILE_SIZE in api/books.js — the server remains authoritative. */
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
+/** Mirrors COVER_MAX_SIZE in api/books.js — covers are display assets. */
+const COVER_MAX_SIZE = 5 * 1024 * 1024;
 
 /**
  * Admin editor for one book. The file never touches our server: selecting it
@@ -32,6 +34,7 @@ const BookEditor = ({ book, onSave, onDelete }) => {
       : null
   );
   const [uploading, setUploading] = useState(false);
+  const [coverUploading, setCoverUploading] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -87,6 +90,46 @@ const BookEditor = ({ book, onSave, onDelete }) => {
       toast.error('Failed to upload file: ' + err.message);
     } finally {
       setUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleCoverSelect = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('Cover must be an image (JPG, PNG, WebP, GIF)');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > COVER_MAX_SIZE) {
+      toast.error('Cover image exceeds the maximum size limit of 5MB');
+      e.target.value = '';
+      return;
+    }
+    setCoverUploading(true);
+    try {
+      const issued = await authFetch('/api/books/upload-url', {
+        method: 'POST',
+        body: JSON.stringify({
+          fileName: file.name,
+          contentType: file.type,
+          size: file.size,
+        }),
+      });
+      const putRes = await fetch(issued.url, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type },
+        body: file,
+      });
+      if (!putRes.ok) throw new Error('Upload failed');
+      const putData = await putRes.json().catch(() => ({}));
+      setCoverUrl(putData.url || `${new URL(issued.url).origin}/${issued.pathname}`);
+      toast.success('Cover uploaded');
+    } catch (err) {
+      toast.error('Failed to upload cover: ' + err.message);
+    } finally {
+      setCoverUploading(false);
       e.target.value = '';
     }
   };
@@ -209,7 +252,34 @@ const BookEditor = ({ book, onSave, onDelete }) => {
               placeholder="https://..."
               className={inputClass}
             />
+            {coverUrl && coverUrl.startsWith('https://') && (
+              <img
+                src={coverUrl}
+                alt="Cover preview"
+                className="mt-2 h-24 rounded-lg object-cover border border-gray-200 dark:border-gray-600"
+              />
+            )}
           </div>
+        </div>
+
+        <div>
+          <label htmlFor="book-cover-file" className={labelClass}>
+            Cover image (JPG, PNG, WebP, GIF — max 5MB)
+          </label>
+          <input
+            id="book-cover-file"
+            aria-label="Cover image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            onChange={handleCoverSelect}
+            disabled={coverUploading}
+            className="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-3 file:px-4 file:py-2 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 dark:file:bg-emerald-900/30 dark:file:text-emerald-400 dark:hover:file:bg-emerald-900/50 cursor-pointer disabled:opacity-60"
+          />
+          {coverUploading && (
+            <p role="status" className="mt-2 text-xs text-emerald-600 dark:text-emerald-400">
+              Uploading cover… direct to storage
+            </p>
+          )}
         </div>
 
         {/* File — presigned direct upload, bytes never pass through our API */}

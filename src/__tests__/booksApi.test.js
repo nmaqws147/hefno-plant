@@ -419,6 +419,73 @@ describe('POST /api/books/upload-url — presigned upload', () => {
   });
 });
 
+describe('POST /api/books/upload-url — image covers', () => {
+  test('issues a presigned url for an image cover', async () => {
+    isAdmin.mockResolvedValue(true);
+
+    const { status, json } = await call('POST', '/api/books/upload-url', {
+      token: 'admin-token',
+      body: { fileName: 'cover.jpg', contentType: 'image/jpeg', size: 1024 },
+    });
+
+    expect(status).toBe(200);
+    expect(json.pathname).toMatch(/^books\//);
+    expect(json.pathname).toMatch(/cover\.jpg$/);
+  });
+
+  test('caps covers at 5MB while documents keep the 50MB ceiling', async () => {
+    isAdmin.mockResolvedValue(true);
+
+    const tooBig = await call('POST', '/api/books/upload-url', {
+      token: 'admin-token',
+      body: { fileName: 'cover.png', contentType: 'image/png', size: 5 * 1024 * 1024 + 1 },
+    });
+    expect(tooBig.status).toBe(400);
+    expect(tooBig.json.error).toMatch(/size/i);
+    expect(storage.issueUploadUrl).not.toHaveBeenCalled();
+
+    // a document well over the cover cap still fits the document ceiling
+    const doc = await call('POST', '/api/books/upload-url', {
+      token: 'admin-token',
+      body: { fileName: 'big.pdf', contentType: 'application/pdf', size: 6 * 1024 * 1024 },
+    });
+    expect(doc.status).toBe(200);
+    expect(storage.issueUploadUrl).toHaveBeenCalledTimes(1);
+  });
+
+  test('scopes the issued token to the tighter cover limit', async () => {
+    isAdmin.mockResolvedValue(true);
+
+    await call('POST', '/api/books/upload-url', {
+      token: 'admin-token',
+      body: { fileName: 'cover.webp', contentType: 'image/webp', size: 1024 },
+    });
+    expect(storage.issueUploadUrl).toHaveBeenCalledWith(
+      expect.objectContaining({ maxBytes: 5 * 1024 * 1024 })
+    );
+
+    await call('POST', '/api/books/upload-url', {
+      token: 'admin-token',
+      body: { fileName: 'book.epub', contentType: 'application/epub+zip', size: 1024 },
+    });
+    expect(storage.issueUploadUrl).toHaveBeenLastCalledWith(
+      expect.objectContaining({ maxBytes: 50 * 1024 * 1024 })
+    );
+  });
+
+  test('still refuses types that are neither documents nor images', async () => {
+    isAdmin.mockResolvedValue(true);
+
+    // SVG is deliberately excluded: it can carry scripts and this store is public
+    const svg = await call('POST', '/api/books/upload-url', {
+      token: 'admin-token',
+      body: { fileName: 'x.svg', contentType: 'image/svg+xml', size: 1024 },
+    });
+    expect(svg.status).toBe(400);
+    expect(storage.issueUploadUrl).not.toHaveBeenCalled();
+  });
+});
+
 describe('PUT /api/books — update', () => {
   test('requires an admin token', async () => {
     const book = await seedBook({ published: true });

@@ -29,6 +29,7 @@ const turso = createClient({
 });
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
+const COVER_MAX_SIZE = 5 * 1024 * 1024; // covers are display assets, not documents
 
 /** Everything a public response may contain — no file_url, no file_name. */
 const PUBLIC_COLUMNS =
@@ -46,9 +47,15 @@ const ALLOWED_CONTENT_TYPES = [
   // Some browsers report unknown-but-harmless binaries as octet-stream; the
   // extension check below still applies to those.
   'application/octet-stream',
+  // Cover images for the admin editor. SVG is deliberately absent: it can
+  // carry scripts and the blob store is public.
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
 ];
 
-const ALLOWED_EXTENSIONS = ['pdf', 'epub', 'doc', 'docx', 'odt', 'txt', 'zip'];
+const ALLOWED_EXTENSIONS = ['pdf', 'epub', 'doc', 'docx', 'odt', 'txt', 'zip', 'jpg', 'jpeg', 'png', 'webp', 'gif'];
 
 /** Columns a POST/PUT may write — anything else in the body is dropped. */
 const WRITABLE_FIELDS = [
@@ -122,14 +129,22 @@ function extensionOf(name) {
   return dot > 0 ? base.slice(dot + 1).toLowerCase() : '';
 }
 
+/** Images are covers: they get the tight ceiling, documents the file ceiling. */
+function maxBytesFor(contentType) {
+  return String(contentType || '').toLowerCase().startsWith('image/')
+    ? COVER_MAX_SIZE
+    : MAX_FILE_SIZE;
+}
+
 /**
  * Returns an error message, or null when the input is acceptable.
  * The content type is client-declared and the extension comes from the
  * filename we were handed — both are checked, so neither alone decides.
  */
 function validateFileInput({ name, contentType, size }) {
-  if (typeof size === 'number' && size > MAX_FILE_SIZE) {
-    return 'File exceeds the maximum size limit of 50MB';
+  const limit = maxBytesFor(contentType);
+  if (typeof size === 'number' && size > limit) {
+    return `File exceeds the maximum size limit of ${limit === COVER_MAX_SIZE ? '5MB' : '50MB'}`;
   }
   if (contentType) {
     if (!ALLOWED_CONTENT_TYPES.includes(String(contentType).toLowerCase())) {
@@ -281,7 +296,7 @@ module.exports = async (req, res) => {
       const issued = await storage.issueUploadUrl({
         pathname,
         contentType: body.contentType,
-        maxBytes: MAX_FILE_SIZE,
+        maxBytes: maxBytesFor(body.contentType),
       });
       return json(res, 200, issued);
     }

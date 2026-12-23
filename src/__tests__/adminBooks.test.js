@@ -332,6 +332,98 @@ describe('AdminBooksPage — delete', () => {
   });
 });
 
+describe('BookEditor — cover image upload', () => {
+  const COVER_BLOB_URL =
+    'https://b4vxqhxenlflqfke.public.blob.vercel-storage.com/books/uuid-c/cover.jpg';
+
+  it('uploads a cover through the presigned flow and keeps it in the save payload', async () => {
+    const cover = new File(['img-bytes'], 'cover.jpg', { type: 'image/jpeg' });
+    global.fetch
+      .mockResolvedValueOnce(jsonResponse({ books: [makeBook()] })) // list
+      .mockResolvedValueOnce(
+        jsonResponse({
+          url: 'https://store.example/cover?token=c',
+          pathname: 'books/uuid-c/cover.jpg',
+        })
+      )
+      .mockResolvedValueOnce(jsonResponse({ url: COVER_BLOB_URL })) // PUT bytes
+      .mockResolvedValueOnce(jsonResponse({ book: makeBook() }));   // save
+
+    renderPage();
+    await screen.findByText('كتاب الزراعة الحديثة');
+    fireEvent.click(screen.getByRole('button', { name: /كتاب الزراعة الحديثة/ }));
+    await screen.findByLabelText('Title');
+
+    fireEvent.change(screen.getByLabelText('Cover image'), { target: { files: [cover] } });
+
+    await waitFor(() => expect(findAuthedCall('/api/books/upload-url', 'POST')).toBeDefined());
+    const [, uploadOpts] = findAuthedCall('/api/books/upload-url', 'POST');
+    expect(uploadOpts.headers.Authorization).toBe('Bearer admin-token');
+    expect(JSON.parse(uploadOpts.body)).toEqual({
+      fileName: 'cover.jpg',
+      contentType: 'image/jpeg',
+      size: cover.size,
+    });
+
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith(
+        'https://store.example/cover?token=c',
+        expect.objectContaining({ method: 'PUT', body: cover })
+      )
+    );
+
+    // the preview shows the blob url the direct upload returned
+    expect(await screen.findByAltText('Cover preview')).toHaveAttribute(
+      'src',
+      COVER_BLOB_URL
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(findAuthedCall('/api/books', 'PUT')).toBeDefined());
+    const body = JSON.parse(findAuthedCall('/api/books', 'PUT')[1].body);
+    expect(body.cover_url).toBe(COVER_BLOB_URL);
+    expect(body.file_url).toBe(RAW_BLOB_URL); // the book file is untouched
+  });
+
+  it('rejects a cover over 5MB before requesting any url', async () => {
+    const big = new File([new ArrayBuffer(6 * 1024 * 1024)], 'huge.jpg', {
+      type: 'image/jpeg',
+    });
+    global.fetch.mockResolvedValue(jsonResponse({ books: [makeBook()] }));
+
+    renderPage();
+    await screen.findByText('كتاب الزراعة الحديثة');
+    fireEvent.click(screen.getByRole('button', { name: /كتاب الزراعة الحديثة/ }));
+    await screen.findByLabelText('Title');
+
+    fireEvent.change(screen.getByLabelText('Cover image'), { target: { files: [big] } });
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('5MB'))
+    );
+    expect(findAuthedCall('/api/books/upload-url', 'POST')).toBeUndefined();
+  });
+
+  it('rejects a non-image file without touching the network', async () => {
+    const notAnImage = new File(['x'], 'notes.txt', { type: 'text/plain' });
+    global.fetch.mockResolvedValue(jsonResponse({ books: [makeBook()] }));
+
+    renderPage();
+    await screen.findByText('كتاب الزراعة الحديثة');
+    fireEvent.click(screen.getByRole('button', { name: /كتاب الزراعة الحديثة/ }));
+    await screen.findByLabelText('Title');
+
+    fireEvent.change(screen.getByLabelText('Cover image'), {
+      target: { files: [notAnImage] },
+    });
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('image'))
+    );
+    expect(findAuthedCall('/api/books/upload-url', 'POST')).toBeUndefined();
+  });
+});
+
 describe('AdminPanel — books tab', () => {
   it('switches to the books tab and loads the admin catalogue', async () => {
     global.fetch.mockImplementation(url =>
