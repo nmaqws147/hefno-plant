@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import SEO from '../../component/SEO';
 import ImagePlaceholder from '../../component/ImagePlaceholder';
+import { makeBreadcrumbs, makeBook } from '../../component/structuredData';
 import { formatBytes, typeLabel } from '../../helpers/fileMeta';
 
 /**
@@ -82,6 +83,8 @@ const BookDetailPage = () => {
         title={book.title}
         description={book.description || `كتاب زراعي متاح للتحميل المباشر${book.author ? ` — تأليف ${book.author}` : ''}`}
         url={`/books/${book.slug}`}
+        breadcrumbs={makeBreadcrumbs(`/books/${book.slug}`, { [book.slug]: book.title })}
+        jsonLd={makeBook(book)}
       />
 
       {/* Hero Section */}

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import BookCard from '../../component/books/BookCard';
 import SEO from '../../component/SEO';
-import { makeBreadcrumbs } from '../../component/structuredData';
+import { makeBreadcrumbs, makeCollection } from '../../component/structuredData';
 
 const Skeleton = () => (
   <div className="rounded-2xl bg-[#f0ece4] dark:bg-[#1d1d1d] overflow-hidden animate-pulse">
@@ -42,6 +42,11 @@ const BooksPage = () => {
         url="/books"
         keywords="كتب زراعية, تحميل كتب, مراجع زراعية, زراعة"
         breadcrumbs={makeBreadcrumbs('/books')}
+        jsonLd={makeCollection(
+          'الكتب الزراعية',
+          '/books',
+          'مكتبة Hefno-Plant — كتب ومراجع زراعية متخصصة متاحة للتحميل المباشر.'
+        )}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">

@@ -31,6 +31,7 @@ const LABEL_MAP = {
   'pesticides': 'المبيدات',
   'resources': 'الموارد',
   'blog': 'المدونة',
+  'books': 'الكتب',
   'about': 'حول المنصة',
   'privacy': 'سياسة الخصوصية',
   'terms': 'الشروط والأحكام',
@@ -40,7 +41,11 @@ function segmentLabel(seg) {
   return LABEL_MAP[seg] || seg.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toLocaleUpperCase('ar'));
 }
 
-export function makeBreadcrumbs(path) {
+/**
+ * BreadcrumbList for an internal path. `labels` optionally overrides the
+ * segment-derived name (e.g. a book slug rendered as its title).
+ */
+export function makeBreadcrumbs(path, labels = {}) {
   if (!path || path === '/') return null;
   const segments = path.split('/').filter(Boolean);
   const items = [
@@ -52,7 +57,7 @@ export function makeBreadcrumbs(path) {
     items.push({
       '@type': 'ListItem',
       position: i + 2,
-      name: segmentLabel(seg),
+      name: labels[seg] || segmentLabel(seg),
       item: `${SITE_URL}${accumulated}`,
     });
   });
@@ -98,4 +103,22 @@ export function makeCollection(name, url, desc) {
     description: desc,
     inLanguage: 'ar',
   };
+}
+
+/** schema.org Book for a published book's detail page. */
+export function makeBook(book) {
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'Book',
+    name: book.title,
+    url: `${SITE_URL}/books/${book.slug}`,
+    inLanguage: 'ar',
+    bookFormat: 'https://schema.org/EBook',
+  };
+  if (book.author) ld.author = { '@type': 'Person', name: book.author };
+  if (book.description) ld.description = book.description;
+  if (book.cover_url && book.cover_url.startsWith('https://')) ld.image = book.cover_url;
+  if (book.created_at) ld.datePublished = book.created_at.substring(0, 10);
+  if (book.file_type) ld.encoding = { '@type': 'MediaObject', encodingFormat: book.file_type };
+  return ld;
 }

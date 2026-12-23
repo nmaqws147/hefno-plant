@@ -7,9 +7,13 @@
  *
  * Not a test file — CRA's testMatch only picks up `__tests__/` and `*.test.js`.
  *
- * Only the handful of statement shapes that booksDb issues are interpreted.
- * Anything unrecognised throws rather than silently returning nothing, so a
- * new query added to booksDb without teaching this fake fails loudly.
+ * Only the handful of statement shapes that booksDb and the sitemap issue are
+ * interpreted. Anything unrecognised throws rather than silently returning
+ * nothing, so a new query added without teaching this fake fails loudly.
+ *
+ * Rows are scoped to their table (`insert(row, 'posts')`), so a `FROM books`
+ * query never sees seeded posts and vice versa — rows without an explicit
+ * table default to `books`.
  */
 
 const state = {
@@ -18,6 +22,9 @@ const state = {
   failNext: false,
   seq: 0,
 };
+
+/** row object -> table name; kept out of the row so it never leaks into JSON. */
+const tableOf = new WeakMap();
 
 function normalize(sql) {
   return String(sql).replace(/\s+/g, ' ').trim();
@@ -41,10 +48,10 @@ const driver = {
     state.seq = 0;
   },
 
-  insert(row) {
+  insert(row, table = 'books') {
     state.seq += 1;
     const now = new Date().toISOString();
-    state.rows.push({
+    const inserted = {
       id: `id-${state.seq}`,
       slug: `slug-${state.seq}`,
       title: '',
@@ -60,8 +67,10 @@ const driver = {
       created_at: now,
       updated_at: now,
       ...row,
-    });
-    return state.rows[state.rows.length - 1];
+    };
+    tableOf.set(inserted, table);
+    state.rows.push(inserted);
+    return inserted;
   },
 
   async execute(query) {
@@ -80,6 +89,11 @@ const driver = {
 
     if (/^SELECT/i.test(sql)) {
       let out = state.rows.slice();
+      const fromMatch = sql.match(/\bFROM\s+([A-Za-z_]+)/);
+      if (fromMatch) {
+        const want = fromMatch[1].toLowerCase();
+        out = out.filter((r) => (tableOf.get(r) || 'books') === want);
+      }
       if (/published\s*=\s*1/.test(sql)) {
         out = out.filter((r) => Number(r.published) === 1);
       }

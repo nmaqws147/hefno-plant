@@ -73,6 +73,12 @@ const renderDetail = (slug = 'agriculture-modern') =>
     </HelmetProvider>
   );
 
+/** Every JSON-LD script Helmet published into the document. */
+const readJsonLd = () =>
+  Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map(
+    s => JSON.parse(s.textContent)
+  );
+
 beforeEach(() => {
   global.fetch = jest.fn();
 });
@@ -139,6 +145,21 @@ describe('BooksPage — public listing', () => {
     expect(hrefs.some(h => h.includes('blob.vercel-storage'))).toBe(false);
     expect(screen.queryAllByText(/blob\.vercel-storage/)).toHaveLength(0);
   });
+
+  it('publishes CollectionPage and Arabic breadcrumb structured data', async () => {
+    respondWith({ books: [makeBook()] });
+
+    renderList();
+    await screen.findByText('كتاب الزراعة الحديثة');
+
+    const graph = readJsonLd()[0]['@graph'];
+    const collection = graph.find(n => n['@type'] === 'CollectionPage');
+    expect(collection.url).toBe('https://hefnoplant.site/books');
+
+    const crumbs = graph.find(n => n['@type'] === 'BreadcrumbList');
+    expect(crumbs.itemListElement.map(i => i.name)).toContain('الكتب');
+    expect(crumbs.itemListElement[0].name).toBe('الرئيسية');
+  });
 });
 
 describe('BookDetailPage — public detail and download', () => {
@@ -186,6 +207,26 @@ describe('BookDetailPage — public detail and download', () => {
 
     expect(await screen.findByText('الكتاب غير موجود')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /العودة إلى الكتب/ })).toHaveAttribute('href', '/books');
+  });
+
+  it('publishes Book structured data with a canonical url and a titled breadcrumb', async () => {
+    respondWith({ book: makeBook() });
+
+    renderDetail();
+    await screen.findByText('كتاب الزراعة الحديثة');
+
+    const graph = readJsonLd()[0]['@graph'];
+    const bookLd = graph.find(n => n['@type'] === 'Book');
+    expect(bookLd.name).toBe('كتاب الزراعة الحديثة');
+    expect(bookLd.url).toBe('https://hefnoplant.site/books/agriculture-modern');
+    expect(bookLd.author).toEqual({ '@type': 'Person', name: 'أحمد محمد' });
+    expect(bookLd.bookFormat).toBe('https://schema.org/EBook');
+
+    const crumbs = graph.find(n => n['@type'] === 'BreadcrumbList');
+    expect(crumbs.itemListElement[crumbs.itemListElement.length - 1].name).toBe(
+      'كتاب الزراعة الحديثة'
+    );
+    expect(crumbs.itemListElement[1].item).toBe('https://hefnoplant.site/books');
   });
 });
 
