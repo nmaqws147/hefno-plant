@@ -592,9 +592,12 @@ describe('DELETE /api/books — delete', () => {
     expect(status).toBe(400);
   });
 
-  test('removes the record and its blob', async () => {
+  test('removes the record and both of its blobs', async () => {
     isAdmin.mockResolvedValue(true);
-    const book = await seedBook({ file_url: blobUrl('books/uuid-1/agriculture.pdf') });
+    const book = await seedBook({
+      cover_url: blobUrl('books/uuid-1/cover.jpg'),
+      file_url: blobUrl('books/uuid-1/agriculture.pdf'),
+    });
 
     const { status, json } = await call('DELETE', `/api/books?id=${book.id}`, {
       token: 'admin-token',
@@ -607,6 +610,29 @@ describe('DELETE /api/books — delete', () => {
       token: 'admin-token',
     });
     expect(after.books).toHaveLength(0);
+    expect(storage.deleteBlob).toHaveBeenCalledWith(book.file_url);
+    // The cover lives in the same public store — leaving it behind would be
+    // an untracked orphan (caught by the Phase 8 live run).
+    expect(storage.deleteBlob).toHaveBeenCalledWith(book.cover_url);
+    expect(storage.deleteBlob).toHaveBeenCalledTimes(2);
+  });
+
+  test('a failing cover delete does not stop the file delete or the response', async () => {
+    isAdmin.mockResolvedValue(true);
+    const book = await seedBook({
+      cover_url: blobUrl('books/uuid-1/cover.jpg'),
+      file_url: blobUrl('books/uuid-1/agriculture.pdf'),
+    });
+    storage.deleteBlob.mockImplementation(async (url) => {
+      if (url.includes('cover')) throw new Error('blob 404');
+    });
+
+    const { status, json } = await call('DELETE', `/api/books?id=${book.id}`, {
+      token: 'admin-token',
+    });
+
+    expect(status).toBe(200);
+    expect(json.ok).toBe(true);
     expect(storage.deleteBlob).toHaveBeenCalledWith(book.file_url);
   });
 

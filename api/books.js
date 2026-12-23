@@ -426,7 +426,7 @@ module.exports = async (req, res) => {
     if (!id) return json(res, 400, { error: 'id query param is required' });
 
     const result = await turso.execute({
-      sql: 'SELECT file_url FROM books WHERE id = ?',
+      sql: 'SELECT file_url, cover_url FROM books WHERE id = ?',
       args: [id],
     });
     const row = result.rows[0];
@@ -435,9 +435,16 @@ module.exports = async (req, res) => {
       // Record first: a record pointing at a deleted blob is recoverable,
       // a deleted record with a live blob is just an orphan.
       await turso.execute({ sql: 'DELETE FROM books WHERE id = ?', args: [id] });
-      if (row.file_url) {
+      // Both blobs go: the file and the cover. Each is guarded and isolated —
+      // a manually-entered (non-blob) cover url is left alone, and one
+      // failure never blocks the other. Covers were orphaned until this
+      // checked both columns (found by the Phase 8 live run).
+      const urls = [row.file_url, row.cover_url].filter(
+        (u) => typeof u === 'string' && u && isBlobUrl(u)
+      );
+      for (const blobUrl of urls) {
         try {
-          await storage.deleteBlob(row.file_url);
+          await storage.deleteBlob(blobUrl);
         } catch (err) {
           console.error('Books API: blob delete failed:', err);
         }
