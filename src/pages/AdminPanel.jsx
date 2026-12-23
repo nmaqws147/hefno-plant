@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { BarChart3, FileText, CreditCard, Search, Users, DollarSign, CheckCircle, XCircle, Clock, Check, Ban, Smartphone, ExternalLink, Banknote } from 'lucide-react';
+import { BarChart3, FileText, BookOpen, CreditCard, Search, Users, DollarSign, CheckCircle, XCircle, Clock, Check, Ban, Smartphone, ExternalLink, Banknote } from 'lucide-react';
 import { getPayments, activatePayment, rejectPayment } from '../services/subscriptionService';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import AdminBlogPage from './blog/AdminBlogPage';
+import AdminBooksPage from './books/AdminBooksPage';
 import UsersPanel from './UsersPanel';
 import ActionStatsScreen from '../component/admin-stats';
 import SEO from '../component/SEO';
@@ -29,6 +30,17 @@ const AdminPanel = () => {
             >
               <FileText size={16} />
               المقالات
+            </button>
+            <button
+              onClick={() => setTab('books')}
+              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all shrink-0 ${
+                tab === 'books'
+                  ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400'
+                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+              }`}
+            >
+              <BookOpen size={16} />
+              الكتب
             </button>
             <button
               onClick={() => setTab('stats')}
@@ -79,6 +91,8 @@ const AdminPanel = () => {
       <div className="flex-1 overflow-y-auto">
         {tab === 'blog' ? (
           <AdminBlogPage inPanel />
+        ) : tab === 'books' ? (
+          <AdminBooksPage inPanel />
         ) : tab === 'stats' ? (
           <ActionStatsScreen inPanel />
         ) : tab === 'users' ? (
