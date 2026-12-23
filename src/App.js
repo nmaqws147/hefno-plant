@@ -34,6 +34,9 @@ const BlogPage = lazy(() => import('./pages/blog/BlogPage'));
 const BlogPostPage = lazy(() => import('./pages/blog/BlogPostPage'));
 const AdminBlogPage = lazy(() => import('./pages/blog/AdminBlogPage'));
 
+const BooksPage = lazy(() => import('./pages/books/BooksPage'));
+const BookDetailPage = lazy(() => import('./pages/books/BookDetailPage'));
+
 const KnowledgeLayout = lazy(() => import('./pages/knowledge-layer'));
 const AgriculturalCalendarPage = lazy(() => import('./pages/calendar'));
 const PlantNutrientsPage = lazy(() => import('./pages/plant-elements'));
@@ -232,6 +235,9 @@ const AppContent = () => {
             </Route>
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blog/:slug" element={<BlogPostPage />} />
+
+            <Route path="/books" element={<BooksPage />} />
+            <Route path="/books/:slug" element={<BookDetailPage />} />
 
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />

@@ -11,6 +11,7 @@ const Footer = () => {
     { name: 'تشخيص الأمراض', path: '/diagnose' },
     { name: 'الطقس', path: '/weather' },
     { name: 'المدونة', path: '/blog' },
+    { name: 'الكتب', path: '/books' },
   ];
 
   const resourceLinks = [

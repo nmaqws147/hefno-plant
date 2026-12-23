@@ -101,6 +101,7 @@ const Header = () => {
   const publicLinks = [
     { name: 'الرئيسية', path: '/', isInternal: false, sectionId: null },
     { name: 'المقالات', path: '/blog', isInternal: false },
+    { name: 'الكتب', path: '/books', isInternal: false },
   ];
 
   const protectedLinks = [
@@ -111,7 +112,7 @@ const Header = () => {
   ];
 
   const navLinks = user
-    ? [publicLinks[0], ...protectedLinks, publicLinks[1]]
+    ? [publicLinks[0], ...protectedLinks, ...publicLinks.slice(1)]
     : publicLinks;
 
   useEffect(() => {
