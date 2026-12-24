@@ -28,7 +28,7 @@ const storage = require('../../api/_lib/booksStorage');
 const { isAdmin } = require('../../api/_lib/firebaseAdmin');
 const booksHandler = require('../../api/books');
 
-const MAX_BOOK_SIZE = 200 * 1024 * 1024;
+const MAX_BOOK_SIZE = 500 * 1024 * 1024;
 
 /**
  * file_url holds a full Vercel Blob URL (Decision 3), not a bare pathname —
@@ -433,7 +433,7 @@ describe('POST /api/books/upload-url — image covers', () => {
     expect(json.pathname).toMatch(/cover\.jpg$/);
   });
 
-  test('caps covers at 5MB while documents keep the 200MB ceiling', async () => {
+  test('caps covers at 5MB while documents keep the 500MB ceiling', async () => {
     isAdmin.mockResolvedValue(true);
 
     const tooBig = await call('POST', '/api/books/upload-url', {
@@ -444,15 +444,15 @@ describe('POST /api/books/upload-url — image covers', () => {
     expect(tooBig.json.error).toMatch(/size/i);
     expect(storage.issueUploadUrl).not.toHaveBeenCalled();
 
-    // a document past the OLD 50MB cap still fits the raised ceiling
+    // a document past the OLD 200MB cap still fits the raised ceiling
     const midSize = await call('POST', '/api/books/upload-url', {
       token: 'admin-token',
-      body: { fileName: 'big.pdf', contentType: 'application/pdf', size: 100 * 1024 * 1024 },
+      body: { fileName: 'big.pdf', contentType: 'application/pdf', size: 300 * 1024 * 1024 },
     });
     expect(midSize.status).toBe(200);
     expect(storage.issueUploadUrl).toHaveBeenCalledTimes(1);
 
-    // but past 200MB it is refused before any URL is issued
+    // but past 500MB it is refused before any URL is issued
     const overCeiling = await call('POST', '/api/books/upload-url', {
       token: 'admin-token',
       body: { fileName: 'huge.pdf', contentType: 'application/pdf', size: MAX_BOOK_SIZE + 1 },
@@ -477,7 +477,7 @@ describe('POST /api/books/upload-url — image covers', () => {
       body: { fileName: 'book.epub', contentType: 'application/epub+zip', size: 1024 },
     });
     expect(storage.issueUploadUrl).toHaveBeenLastCalledWith(
-      expect.objectContaining({ maxBytes: 200 * 1024 * 1024 })
+      expect.objectContaining({ maxBytes: 500 * 1024 * 1024 })
     );
   });
 

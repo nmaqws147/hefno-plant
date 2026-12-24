@@ -11,7 +11,7 @@
  *     and covered by tests), so the URL only reaches a client via the
  *     /api/books/download/:id gate, which checks `published = 1` first.
  *  3. Uploads are presigned and scoped: one pathname, one content type,
- *     one 200 MB ceiling — a browser holding an upload URL cannot write
+ *     one 500 MB ceiling — a browser holding an upload URL cannot write
  *     anywhere else in the store, and no file ever passes through
  *     application memory or Vercel's ~4.5 MB request-body limit.
  *

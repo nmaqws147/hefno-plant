@@ -28,7 +28,7 @@ const turso = createClient({
   authToken: process.env.TURSO_AUTH_TOKEN,
 });
 
-const MAX_FILE_SIZE = 200 * 1024 * 1024; // 200 MB
+const MAX_FILE_SIZE = 500 * 1024 * 1024; // 500 MB (Vercel Blob's per-file ceiling)
 const COVER_MAX_SIZE = 5 * 1024 * 1024; // covers are display assets, not documents
 
 /** Everything a public response may contain — no file_url, no file_name. */

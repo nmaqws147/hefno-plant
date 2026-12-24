@@ -4,14 +4,14 @@ import { toast } from 'sonner';
 import { formatBytes } from '../../helpers/fileMeta';
 
 /** Mirrors MAX_FILE_SIZE in api/books.js — the server remains authoritative. */
-const MAX_FILE_SIZE = 200 * 1024 * 1024;
+const MAX_FILE_SIZE = 500 * 1024 * 1024;
 /** Mirrors COVER_MAX_SIZE in api/books.js — covers are display assets. */
 const COVER_MAX_SIZE = 5 * 1024 * 1024;
 
 /**
  * Admin editor for one book. The file never touches our server: selecting it
  * asks the API for a presigned PUT URL (scoped to one pathname, one content
- * type, 200 MB) and the bytes go straight to Vercel Blob; only the resulting
+ * type, 500 MB) and the bytes go straight to Vercel Blob; only the resulting
  * blob URL is sent along with the metadata on save.
  */
 const BookEditor = ({ book, onSave, onDelete }) => {
@@ -285,7 +285,7 @@ const BookEditor = ({ book, onSave, onDelete }) => {
         {/* File — presigned direct upload, bytes never pass through our API */}
         <div>
           <label htmlFor="book-file" className={labelClass}>
-            Book file (PDF, EPUB, DOC, DOCX, ODT, TXT, ZIP — max 200MB)
+            Book file (PDF, EPUB, DOC, DOCX, ODT, TXT, ZIP — max 500MB)
           </label>
           <input
             id="book-file"
