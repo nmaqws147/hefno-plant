@@ -5,6 +5,7 @@ import SEO from '../../component/SEO';
 import ImagePlaceholder from '../../component/ImagePlaceholder';
 import { makeBreadcrumbs, makeBook } from '../../component/structuredData';
 import { formatBytes, typeLabel } from '../../helpers/fileMeta';
+import SubscriptionPromoModal from '../../component/SubscriptionPromoModal';
 
 /**
  * Public book detail. The only download affordance is an <a> to
@@ -18,6 +19,7 @@ const BookDetailPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [heroImgError, setHeroImgError] = useState(false);
+  const [showPromo, setShowPromo] = useState(false);
 
   useEffect(() => {
     fetch(`/api/books?slug=${encodeURIComponent(slug)}`)
@@ -170,6 +172,7 @@ const BookDetailPage = () => {
             </div>
             <a
               href={`/api/books/download/${book.id}`}
+              onClick={() => setShowPromo(true)}
               className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#4a7c59] hover:bg-[#3d6b4b] text-white text-sm font-medium transition-colors shadow-sm"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -193,6 +196,8 @@ const BookDetailPage = () => {
           </Link>
         </div>
       </article>
+
+      <SubscriptionPromoModal open={showPromo} onClose={() => setShowPromo(false)} />
     </div>
   );
 };

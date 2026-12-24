@@ -8,7 +8,7 @@
  */
 
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 
 jest.mock('react-router-dom', () => {
   if (typeof global.TextEncoder === 'undefined') {
@@ -207,6 +207,56 @@ describe('BookDetailPage — public detail and download', () => {
 
     expect(await screen.findByText('الكتاب غير موجود')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /العودة إلى الكتب/ })).toHaveAttribute('href', '/books');
+  });
+
+  it('keeps the popup hidden until a download is clicked', async () => {
+    respondWith({ book: makeBook() });
+
+    renderDetail();
+    await screen.findByText('كتاب الزراعة الحديثة');
+
+    expect(screen.queryByText(/خطوتك التالية مع Hefno-Plant/)).not.toBeInTheDocument();
+  });
+
+  it('opens the subscription popup on download click without cancelling the download', async () => {
+    respondWith({ book: makeBook() });
+
+    renderDetail();
+    await screen.findByText('كتاب الزراعة الحديثة');
+
+    const download = screen.getByRole('link', { name: /تحميل الكتاب/ });
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    download.dispatchEvent(click);
+
+    expect(click.defaultPrevented).toBe(false);
+    expect(await screen.findByText(/خطوتك التالية مع Hefno-Plant/)).toBeInTheDocument();
+  });
+
+  it('offers a CTA to the public pricing page and a way to dismiss', async () => {
+    respondWith({ book: makeBook() });
+
+    renderDetail();
+    await screen.findByText('كتاب الزراعة الحديثة');
+
+    fireEvent.click(screen.getByRole('link', { name: /تحميل الكتاب/ }));
+    expect(screen.getByRole('link', { name: /عرض الباقات/ })).toHaveAttribute('href', '/pricing');
+
+    fireEvent.click(screen.getByRole('button', { name: 'لاحقاً' }));
+    expect(screen.queryByText(/خطوتك التالية مع Hefno-Plant/)).not.toBeInTheDocument();
+  });
+
+  it('shows the popup again on every later download after a dismissal', async () => {
+    respondWith({ book: makeBook() });
+
+    renderDetail();
+    await screen.findByText('كتاب الزراعة الحديثة');
+
+    const download = screen.getByRole('link', { name: /تحميل الكتاب/ });
+    fireEvent.click(download);
+    fireEvent.click(screen.getByRole('button', { name: 'لاحقاً' }));
+    fireEvent.click(download);
+
+    expect(screen.getByText(/خطوتك التالية مع Hefno-Plant/)).toBeInTheDocument();
   });
 
   it('publishes Book structured data with a canonical url and a titled breadcrumb', async () => {
