@@ -171,7 +171,12 @@ const BookDetailPage = () => {
             </div>
             <a
               href={`/api/books/download/${book.id}`}
-              onClick={() => navigate('/pricing')}
+              onClick={(e) => {
+                // Modified clicks (ctrl/cmd/shift) open the download
+                // elsewhere — don't yank the current tab to /pricing.
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                navigate('/pricing');
+              }}
               className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#4a7c59] hover:bg-[#3d6b4b] text-white text-sm font-medium transition-colors shadow-sm"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

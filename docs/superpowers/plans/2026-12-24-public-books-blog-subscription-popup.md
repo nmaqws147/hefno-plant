@@ -1,5 +1,17 @@
 # Public Books/Blog Access + Post-Download Subscription Popup Implementation Plan
 
+> **SUPERSEDED (2026-12-24, human requirement change):** the popup was
+> replaced mid-implementation. The shipped behavior: clicking the book
+> download `<a>` downloads the file **and** transfers the visitor to
+> `/pricing` (`onClick={() => navigate('/pricing')}`, no `preventDefault`).
+> `SubscriptionPromoModal` does not exist; Task 2's component code, its 4
+> popup tests, the "Expected 222 passed" count, and the Task-3 spot-check
+> wording ("popup appears") are void. Shipped suite: 219 passed + 2
+> pre-existing failures. Task 1 (whitelist) and Task 3 (verification/
+> delivery) stand as written. Correct spot-check: open `/books`
+> signed-out → click a book download → file downloads **and** the tab
+> lands on `/pricing`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Signed-out visitors can read blog posts and browse/download books, and every book download click opens a dismissible Arabic subscription promo popup (CTA → `/pricing`) regardless of auth state.

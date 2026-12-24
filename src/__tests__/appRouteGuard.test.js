@@ -53,11 +53,16 @@ test.each(['/books', '/books/agriculture-modern', '/blog/my-post'])(
   }
 );
 
-test('redirects a signed-out visitor off a protected route to login with a redirect param', () => {
-  useAuth.mockReturnValue({ user: null, loading: false });
-  renderAt('/diagnose');
-  expect(screen.getByTestId('location').textContent).toBe('/login?redirect=%2Fdiagnose');
-});
+test.each(['/diagnose', '/profile'])(
+  'redirects a signed-out visitor off the protected route %s to login with a redirect param',
+  (path) => {
+    useAuth.mockReturnValue({ user: null, loading: false });
+    renderAt(path);
+    expect(screen.getByTestId('location').textContent).toBe(
+      `/login?redirect=${encodeURIComponent(path)}`
+    );
+  }
+);
 
 test('keeps a signed-in user on /books', () => {
   useAuth.mockReturnValue({ user: { uid: 'u1' }, loading: false });

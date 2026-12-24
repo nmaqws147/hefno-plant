@@ -1,5 +1,12 @@
 # Design: Public books/blog access + post-download subscription popup
 
+> **SUPERSEDED (2026-12-24, human requirement change):** there is **no
+> popup**. On a book download click the file downloads as before (the `<a>`
+> href is never prevented) **and** the visitor is transferred to `/pricing`
+> via `navigate()` in `BookDetailPage`. Everything in this document about
+> `SubscriptionPromoModal`, its copy, dismissal, and popup tests is void;
+> the public-access (`PUBLIC_ROUTES`) sections remain accurate.
+
 Date: 2026-12-24 · Status: approved ("go")
 
 ## Intent

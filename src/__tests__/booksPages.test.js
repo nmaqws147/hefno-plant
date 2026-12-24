@@ -8,7 +8,7 @@
  */
 
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 
 jest.mock('react-router-dom', () => {
   if (typeof global.TextEncoder === 'undefined') {
@@ -210,6 +210,21 @@ describe('BookDetailPage — public detail and download', () => {
     expect(screen.getByRole('link', { name: /العودة إلى الكتب/ })).toHaveAttribute('href', '/books');
   });
 
+  it('keeps the current page on a modified (ctrl/cmd) download click', async () => {
+    respondWith({ book: makeBook() });
+
+    renderDetail();
+    await screen.findByText('كتاب الزراعة الحديثة');
+
+    const download = screen.getByRole('link', { name: /تحميل الكتاب/ });
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true });
+    download.dispatchEvent(click);
+    await act(async () => {}); // flush pending navigation before asserting absence
+
+    expect(click.defaultPrevented).toBe(false);
+    expect(screen.queryByText('pricing page')).not.toBeInTheDocument();
+  });
+
   it('starts the download and transfers the visitor to the subscription page', async () => {
     respondWith({ book: makeBook() });
 
@@ -217,6 +232,7 @@ describe('BookDetailPage — public detail and download', () => {
     await screen.findByText('كتاب الزراعة الحديثة');
 
     const download = screen.getByRole('link', { name: /تحميل الكتاب/ });
+    expect(screen.queryByText('pricing page')).not.toBeInTheDocument();
     const click = new MouseEvent('click', { bubbles: true, cancelable: true });
     download.dispatchEvent(click);
 
