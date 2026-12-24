@@ -166,7 +166,7 @@ const BlogPostPage = () => {
         {/* Hero Text */}
         <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-10 lg:p-16 max-w-5xl mx-auto">
           <div className="flex items-center gap-3 mb-4">
-            <span className="px-3 py-1 rounded-full text-[11px] font-medium uppercase tracking-wider bg-white/15 backdrop-blur-sm text-[#e8dcc4] dark:text-white/90">
+            <span className="px-3 py-1 rounded-full text-[11px] font-medium uppercase tracking-wider bg-white/15 backdrop-blur-sm text-[#e8dcc4] dark:text-white">
               {post.category || 'Article'}
             </span>
             <span className="text-white/40">·</span>
@@ -197,7 +197,7 @@ const BlogPostPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="prose prose-lg max-w-none
+          className="prose prose-lg max-w-none dark:text-white
             [&_h1]:text-[#2d2a24] dark:[&_h1]:text-white
             [&_h2]:text-2xl sm:[&_h2]:text-3xl [&_h2]:font-bold
             [&_h2]:text-[#2d2a24] dark:[&_h2]:text-white
@@ -207,43 +207,44 @@ const BlogPostPage = () => {
             [&_h3]:text-[#2d2a24] dark:[&_h3]:text-white
             [&_h3]:mt-10 [&_h3]:mb-4
             [&_h4]:text-lg [&_h4]:font-medium
-            [&_h4]:text-[#2d2a24] dark:[&_h4]:text-white/90
+            [&_h4]:text-[#2d2a24] dark:[&_h4]:text-white
             [&_h4]:mt-8 [&_h4]:mb-3
-            [&_p]:text-base sm:[&_p]:text-[17px] [&_p]:leading-[1.85] [&_p]:text-[#2d2a24] dark:[&_p]:text-white/85
+            [&_p]:text-base sm:[&_p]:text-[17px] [&_p]:leading-[1.85] [&_p]:text-[#2d2a24] dark:[&_p]:text-white
             [&_p]:mb-6
-            [&_a]:text-[#4a7c59] [&_a]:dark:text-[#6da07b] [&_a]:hover:text-[#3d6b4b] [&_a]:dark:hover:text-[#8bb89a]
+            [&_strong]:text-[#2d2a24] dark:[&_strong]:text-white
+            [&_a]:text-[#4a7c59] [&_a]:dark:text-white [&_a]:hover:text-[#3d6b4b] [&_a]:dark:hover:text-white
             [&_a]:underline [&_a]:underline-offset-2 [&_a]:decoration-[#4a7c59]/30 [&_a]:hover:decoration-[#4a7c59]
             [&_a]:transition-all
             [&_blockquote]:relative [&_blockquote]:border-r-[#4a7c59] [&_blockquote]:border-r-4 [&_blockquote]:border-l-0
             [&_blockquote]:bg-[#f0ece4] dark:[&_blockquote]:bg-[#1a1a18]
-            [&_blockquote]:text-[#2d2a24] [&_blockquote]:dark:text-white/80
+            [&_blockquote]:text-[#2d2a24] [&_blockquote]:dark:text-white
             [&_blockquote]:italic [&_blockquote]:pr-5 [&_blockquote]:pl-0 [&_blockquote]:py-3 [&_blockquote]:rounded-l-lg
             [&_hr]:border-[#4a7c59]/20 [&_hr]:w-1/4 [&_hr]:mx-auto [&_hr]:my-16
-            [&_ul]:text-[#2d2a24] dark:[&_ul]:text-white/85 [&_ul]:list-none [&_ul]:pr-0 [&_ul]:space-y-2
+            [&_ul]:text-[#2d2a24] dark:[&_ul]:text-white [&_ul]:list-none [&_ul]:pr-0 [&_ul]:space-y-2
             [&_ul_li]:relative [&_ul_li]:pr-6
             [&_ul_li]:before:content-[''] [&_ul_li]:before:absolute [&_ul_li]:before:right-0
             [&_ul_li]:before:top-[9px] [&_ul_li]:before:w-2 [&_ul_li]:before:h-2
             [&_ul_li]:before:rounded-full [&_ul_li]:before:bg-[#4a7c59]/50
-            [&_ol]:text-[#2d2a24] dark:[&_ol]:text-white/85 [&_ol]:pr-6 [&_ol]:space-y-2
+            [&_ol]:text-[#2d2a24] dark:[&_ol]:text-white [&_ol]:pr-6 [&_ol]:space-y-2
             [&_ol_li]:pr-2
             [&_li]:mb-0
-            [&_code]:bg-[#f0ece4] dark:[&_code]:bg-[#1a1a18] [&_code]:text-[#4a7c59] dark:[&_code]:text-[#6da07b]
+            [&_code]:bg-[#f0ece4] dark:[&_code]:bg-[#1a1a18] [&_code]:text-[#4a7c59] dark:[&_code]:text-white
             [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-sm [&_code]:font-mono
             [&_pre]:bg-[#1a1a18] dark:[&_pre]:bg-black [&_pre]:rounded-xl [&_pre]:p-6 [&_pre]:border [&_pre]:border-[#4a7c59]/10
             [&_pre]:my-8
-            [&_pre_code]:bg-transparent [&_pre_code]:text-gray-100 [&_pre_code]:p-0 [&_pre_code]:rounded-none
+            [&_pre_code]:bg-transparent [&_pre_code]:text-white [&_pre_code]:p-0 [&_pre_code]:rounded-none
             [&_pre_code]:text-sm [&_pre_code]:leading-relaxed
             [&_table]:w-full [&_table]:border-collapse [&_table]:text-sm [&_table]:my-8
             [&_table]:border [&_table]:border-[#4a7c59]/20 [&_table]:rounded-xl [&_table]:overflow-hidden
             [&_thead]:bg-[#f0ece4] dark:[&_thead]:bg-[#1a1a18]
-            [&_th]:text-[#4a7c59] dark:[&_th]:text-[#6da07b] [&_th]:font-semibold [&_th]:p-4
+            [&_th]:text-[#4a7c59] dark:[&_th]:text-white [&_th]:font-semibold [&_th]:p-4
             [&_th]:border-b-2 [&_th]:border-[#4a7c59]/30 [&_th]:text-sm
             [&_td]:p-4 [&_td]:border-b [&_td]:border-[#e8e3d8] dark:[&_td]:border-[#333]
             [&_tr:last-child_td]:border-b-0
             [&_tr:hover_td]:bg-[#f0ece4]/80 dark:[&_tr:hover_td]:bg-[#1a1a18]/80 [&_tr_td]:transition-colors
             [&_img]:rounded-xl [&_img]:shadow-lg [&_img]:my-8 [&_img]:cursor-pointer [&_img]:transition-all [&_img]:hover:shadow-xl
             [&_figure_img]:rounded-xl [&_figure_img]:shadow-lg
-            [&_figcaption]:text-center [&_figcaption]:mt-3 [&_figcaption]:text-sm [&_figcaption]:text-[#4a7c59]/60 dark:[&_figcaption]:text-white/50 [&_figcaption]:italic
+            [&_figcaption]:text-center [&_figcaption]:mt-3 [&_figcaption]:text-sm [&_figcaption]:text-[#4a7c59]/60 dark:[&_figcaption]:text-white [&_figcaption]:italic
             [&_.info-box-warning]:bg-amber-50 [&_.info-box-warning]:dark:bg-amber-900/20 [&_.info-box-warning]:border-r-4 [&_.info-box-warning]:border-r-amber-500
             [&_.info-box-warning]:p-4 [&_.info-box-warning]:my-6 [&_.info-box-warning]:rounded-lg
             [&_.info-box-danger]:bg-red-50 [&_.info-box-danger]:dark:bg-red-900/20 [&_.info-box-danger]:border-r-4 [&_.info-box-danger]:border-r-red-500
