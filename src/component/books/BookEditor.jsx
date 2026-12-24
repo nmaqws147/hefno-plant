@@ -4,14 +4,14 @@ import { toast } from 'sonner';
 import { formatBytes } from '../../helpers/fileMeta';
 
 /** Mirrors MAX_FILE_SIZE in api/books.js — the server remains authoritative. */
-const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const MAX_FILE_SIZE = 200 * 1024 * 1024;
 /** Mirrors COVER_MAX_SIZE in api/books.js — covers are display assets. */
 const COVER_MAX_SIZE = 5 * 1024 * 1024;
 
 /**
  * Admin editor for one book. The file never touches our server: selecting it
  * asks the API for a presigned PUT URL (scoped to one pathname, one content
- * type, 50 MB) and the bytes go straight to Vercel Blob; only the resulting
+ * type, 200 MB) and the bytes go straight to Vercel Blob; only the resulting
  * blob URL is sent along with the metadata on save.
  */
 const BookEditor = ({ book, onSave, onDelete }) => {
@@ -57,7 +57,7 @@ const BookEditor = ({ book, onSave, onDelete }) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > MAX_FILE_SIZE) {
-      toast.error('File exceeds the maximum size limit of 50MB');
+      toast.error(`File exceeds the maximum size limit of ${Math.round(MAX_FILE_SIZE / (1024 * 1024))}MB`);
       e.target.value = '';
       return;
     }
@@ -285,7 +285,7 @@ const BookEditor = ({ book, onSave, onDelete }) => {
         {/* File — presigned direct upload, bytes never pass through our API */}
         <div>
           <label htmlFor="book-file" className={labelClass}>
-            Book file (PDF, EPUB, DOC, DOCX, ODT, TXT, ZIP — max 50MB)
+            Book file (PDF, EPUB, DOC, DOCX, ODT, TXT, ZIP — max 200MB)
           </label>
           <input
             id="book-file"

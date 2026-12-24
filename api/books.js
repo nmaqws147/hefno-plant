@@ -28,7 +28,7 @@ const turso = createClient({
   authToken: process.env.TURSO_AUTH_TOKEN,
 });
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
+const MAX_FILE_SIZE = 200 * 1024 * 1024; // 200 MB
 const COVER_MAX_SIZE = 5 * 1024 * 1024; // covers are display assets, not documents
 
 /** Everything a public response may contain — no file_url, no file_name. */
@@ -144,7 +144,7 @@ function maxBytesFor(contentType) {
 function validateFileInput({ name, contentType, size }) {
   const limit = maxBytesFor(contentType);
   if (typeof size === 'number' && size > limit) {
-    return `File exceeds the maximum size limit of ${limit === COVER_MAX_SIZE ? '5MB' : '50MB'}`;
+    return `File exceeds the maximum size limit of ${Math.round(limit / (1024 * 1024))}MB`;
   }
   if (contentType) {
     if (!ALLOWED_CONTENT_TYPES.includes(String(contentType).toLowerCase())) {
