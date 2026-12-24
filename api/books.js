@@ -161,17 +161,28 @@ function validateFileInput({ name, contentType, size }) {
 /**
  * Builds `books/<uuid4>/<safe-name>` from an attacker-supplied filename.
  * Takes the basename (kills `../` traversal on every platform), strips
- * leading/embedded dot runs, and keeps only letters, digits, `._-` and Arabic
- * characters so no separator or control character can survive.
+ * leading/embedded dot runs, and keeps only ASCII letters, digits and `._-`
+ * so no separator or control character can survive.
+ *
+ * ASCII-only is also a hard requirement, not a style choice: @vercel/blob
+ * decodes the signed-token payload with atob (Latin-1), so any non-ASCII
+ * pathname comes back mojibake'd and presignUrl throws "Blob path does not
+ * match the signed token scope" before a single byte is uploaded. Verified
+ * against @vercel/blob 2.6.1, 2.9.0 and 3.0.1 — all affected.
  */
 function safePathname(rawFileName) {
   const base = String(rawFileName).replace(/\\/g, '/').split('/').pop() || '';
+  const ext = (base.match(/\.[A-Za-z0-9]{1,10}$/) || [''])[0];
   const safe = base
     .replace(/^\.+/, '')
     .replace(/\.{2,}/g, '.')
-    .replace(/[^0-9A-Za-z._\u0600-\u06FF-]/g, '-')
+    .replace(/[^0-9A-Za-z._-]/g, '-')
     .replace(/-{2,}/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/^-+|-+$/g, '')
+    .replace(/^\.+/, ''); // an Arabic-only name must not collapse to ".pdf"
+  if (safe.includes('.')) return safe;
+  // an Arabic-only name lost its dot — reattach the original extension
+  if (ext) return safe === ext.slice(1) ? `file${ext}` : `${safe}${ext}`;
   return safe || 'file';
 }
 

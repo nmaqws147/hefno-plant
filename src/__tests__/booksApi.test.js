@@ -407,6 +407,24 @@ describe('POST /api/books/upload-url — presigned upload', () => {
     expect(json.pathname).toMatch(/^books\//);
   });
 
+  test('issues an ASCII-only pathname so the signed-token scope comparison cannot mojibake', async () => {
+    isAdmin.mockResolvedValue(true);
+
+    const { status, json } = await call('POST', '/api/books/upload-url', {
+      token: 'admin-token',
+      body: { fileName: 'كتاب-الزراعة.pdf', contentType: 'application/pdf', size: 10 },
+    });
+
+    expect(status).toBe(200);
+    // @vercel/blob decodes the signed-token payload with atob (Latin-1), so
+    // any non-ASCII pathname comes back mojibake'd and presignUrl throws
+    // "Blob path does not match the signed token scope" before any upload.
+    expect(json.pathname).toMatch(/^books\/[0-9a-f-]{36}\/[0-9A-Za-z._-]+$/);
+    expect(json.pathname).not.toMatch(/[\u0600-\u06FF]/);
+    // the file extension must survive too, or the downloaded file won't open
+    expect(json.pathname).toMatch(/\.pdf$/);
+  });
+
   test('rejects a missing filename', async () => {
     isAdmin.mockResolvedValue(true);
 
